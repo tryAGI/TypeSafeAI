@@ -210,6 +210,19 @@ public partial class Tests
     }
 
     [TestMethod]
+    public void RecordedMercuryExtractResponseIsTyped()
+    {
+        // Recorded from the live API on 2026-12-23.
+        var response = TypeSafeClient.FromHttpResponse("""
+            {"model":"mercury-decide","answers":{"customer":{"type":"extract","spans":{"name":[{"text":"Maria Lopez","start":12,"end":23,"confidence":0.9998}],"email":[]},"not_stated":{"name":0.0002,"email":1.0}}},"usage":{"input_tokens":123,"output_tokens":0,"cost":0.0},"elapsedMs":130.9}
+            """);
+        var customer = response.Get<ExtractAnswer>("customer");
+        customer.Text("name").Should().Be("Maria Lopez");
+        customer.Text("email").Should().BeNull();
+        customer.NotStated["email"].Should().Be(1);
+    }
+
+    [TestMethod]
     public void UnknownShapeOfAKnownValueTypeStaysRaw()
     {
         var response = TypeSafeClient.FromHttpResponse("""{"model":"other","answers":{"q":{"type":"spans","regions":[1]}},"usage":{"input_tokens":1,"output_tokens":0}}""");

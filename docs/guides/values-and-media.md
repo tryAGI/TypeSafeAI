@@ -70,9 +70,9 @@ from "the model is unsure".
 
 The offline tests use synthetic responses based on the providers' published
 contracts. On 2026-12-23, one live request each confirmed the response shapes of
-Liquid `d1.3-ultra` (audio, `time`, `number`, and `date`) and Clef-Omni (audio).
-Mercury `extract` did not answer in time and is not confirmed live. None of this
-establishes model quality; check audio timestamps on your own recordings.
+Liquid `d1.3-ultra` (audio, `time`, `number`, and `date`), Clef-Omni (audio), and
+Mercury `extract`. Mercury answered on the third attempt; the first two timed out.
+None of this establishes model quality; check audio timestamps on your own recordings.
 
 The live checks have the test category `Live`. Each sends one small paid request and
 is skipped without its key: `LIQUID_API_KEY`, `INCEPTION_API_KEY`, or
