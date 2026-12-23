@@ -49,6 +49,13 @@ public sealed class QuestionSet : IReadOnlyDictionary<string, Question>
         return new(name);
     }
 
+    /// <summary>Adds an extract, locate, read, span, box-list, timestamp, or multiple-choice question.</summary>
+    public QuestionHandle<TAnswer> AddValue<TAnswer>(string name, ValueQuestion<TAnswer> question) where TAnswer : Answer
+    {
+        Add(name, question);
+        return new(name);
+    }
+
     public QuestionSet Add(string name, Question question)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(name);

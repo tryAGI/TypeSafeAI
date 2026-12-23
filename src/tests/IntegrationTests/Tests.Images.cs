@@ -155,7 +155,7 @@ public partial class Tests
     {
         var empty = () => ImageAsset.FromBytes([], "png");
         empty.Should().Throw<ArgumentException>();
-        var unsupported = () => ImageAsset.FromBytes([1], "webp");
+        var unsupported = () => ImageAsset.FromBytes([1], "gif");
         unsupported.Should().Throw<ArgumentException>();
         var oversized = () => ImageAsset.FromBytes(new byte[16 * 1024 * 1024 + 1], "jpg");
         oversized.Should().Throw<ArgumentException>();

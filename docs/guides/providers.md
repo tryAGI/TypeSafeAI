@@ -24,7 +24,7 @@ Console.WriteLine(result.Response.Celeris!.Explanations["refund"]);
 ```
 
 The factory uses base URL `https://inference.celeris.ai/celeris-1-decision/`,
-model `celeris-1-decision`, and Bearer authentication. The generated transport
+model `celeris-1.1-decision`, and Bearer authentication. The generated transport
 appends `/v1/systemone`, so do not append `/v1` to this base URL. Set a timeout,
 retry policy, or logger through the factory's `configure` callback:
 
@@ -104,7 +104,7 @@ silently replacing it. Request options and raw JSON objects are not mutated.
 | Experimental image/long-context opt-in | Supported | Rejected before HTTP |
 | Gzip request compression | Supported | Rejected; this adapter uses the documented JSON contract |
 | Typed explanation and image resolution options | Rejected | Supported |
-| Model | Configurable Jev model/alias | `celeris-1-decision` |
+| Model | Configurable Jev model/alias | `celeris-1.1-decision` (also `celeris-1-decision`) |
 | Model discovery | Generated TypeSafe model metadata | OpenAI-style `data`/`id` metadata, adapted through generated transport |
 | Streaming | Not implemented by System One | Not supported by System One |
 | Raw response, replay, retry/cancellation/timeout options | Supported | Supported |

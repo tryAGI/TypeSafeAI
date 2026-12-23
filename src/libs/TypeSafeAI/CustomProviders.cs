@@ -21,6 +21,11 @@ public enum SystemOneProvider
     Surd,
     Fastino,
     Amos,
+    Nace,
+    Baseten,
+    Nvidia,
+    Sciforium,
+    Cloudflare,
 }
 
 /// <summary>Factories for compatible System One providers.</summary>
@@ -28,7 +33,7 @@ public static partial class CustomProviders
 {
     /// <summary>The base URL without /v1; the generated transport appends /v1/systemone.</summary>
     public const string CelerisBaseUrl = "https://inference.celeris.ai/celeris-1-decision/";
-    public const string CelerisModel = "celeris-1-decision";
+    public const string CelerisModel = "celeris-1.1-decision";
 
     /// <summary>Creates a Celeris Decision client with provider-specific image encoding and validation.</summary>
     /// <param name="apiKey">A Celeris API key.</param>

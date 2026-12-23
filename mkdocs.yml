@@ -11,6 +11,7 @@ nav:
 - Guides:
   - Providers and Celeris: guides/providers.md
   - Hosted decisions and JevBench: guides/jevbench-providers.md
+  - Audio, video, and value answers: guides/values-and-media.md
   - Microsoft.Extensions.AI: guides/meai.md
   - Images and Box: guides/images.md
   - Advanced structure: guides/structure.md
