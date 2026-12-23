@@ -68,5 +68,12 @@ from "the model is unsure".
 - Perplexity web grounding is available through `ExtraBody["mode"]` with the value
   `web_grounding`; its sources are in `response.RawJson`.
 
-The SDK's tests use synthetic responses based on the providers' published
-contracts. They do not establish live acceptance or model quality.
+The offline tests use synthetic responses based on the providers' published
+contracts. On 2026-12-23, one live request each confirmed the response shapes of
+Liquid `d1.3-ultra` (audio, `time`, `number`, and `date`) and Clef-Omni (audio).
+Mercury `extract` did not answer in time and is not confirmed live. None of this
+establishes model quality; check audio timestamps on your own recordings.
+
+The live checks have the test category `Live`. Each sends one small paid request and
+is skipped without its key: `LIQUID_API_KEY`, `INCEPTION_API_KEY`, or
+`CLOUDFLARE_API_TOKEN` with `CLOUDFLARE_ACCOUNT_ID`.
