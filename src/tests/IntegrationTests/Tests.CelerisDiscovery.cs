@@ -7,7 +7,7 @@ namespace TypeSafeAI.IntegrationTests;
 public partial class Tests
 {
     private const string CelerisModels = """
-        {"object":"list","data":[{"id":"celeris-1-decision","object":"model","created":1791763200,"owned_by":"celeris","future":{"retained":true}},{"id":"future-model"}]}
+        {"object":"list","data":[{"id":"celeris-1.1-decision","object":"model","created":1791763200,"owned_by":"celeris","future":{"retained":true}},{"id":"future-model"}]}
         """;
 
     [TestMethod]

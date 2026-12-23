@@ -22,6 +22,9 @@ public sealed record ChoiceAnswer(
     double Confidence,
     IReadOnlyDictionary<string, double> Probabilities) : Answer("choice")
 {
+    /// <summary>Options from most to least likely, when ranking was requested.</summary>
+    public IReadOnlyList<string> Order { get; init; } = [];
+
     public TEnum AsEnum<TEnum>(bool ignoreCase = true) where TEnum : struct, Enum =>
         EnumLabels<TEnum>.TryParse(Choice, out var value, ignoreCase) ? value
             : throw new TypeSafeResponseValidationException($"Unknown choice label '{Choice}' for {typeof(TEnum).Name}.");
@@ -48,8 +51,15 @@ public sealed record ScoreAnswer(
 /// <summary>Edges measured from the top-left, as fractions of the image width and height.</summary>
 public sealed record BoxCoordinates(double Top, double Bottom, double Left, double Right);
 
-/// <summary>One bounding box and its confidence. A box is returned even when the target is absent.</summary>
-public sealed record BoxAnswer(BoxCoordinates Box, double Confidence) : Answer("box");
+/// <summary>One bounding box and its confidence. Jev returns a box even when the target is absent.</summary>
+public sealed record BoxAnswer(BoxCoordinates Box, double Confidence) : Answer("box")
+{
+    /// <summary>The probability that the target is in the image, when the provider reports it.</summary>
+    public double? Found { get; init; }
+}
+
+/// <summary>Liquid's answer when a Box target is not in the image. Read box answers by pattern when absence is possible.</summary>
+public sealed record BoxNotFoundAnswer(double Found) : Answer("box");
 
 /// <summary>An answer type added by the service after this SDK was published.</summary>
 public sealed record RawAnswer(string Discriminator, JsonElement Value) : Answer(Discriminator);

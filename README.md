@@ -71,7 +71,10 @@ See the [feature parity matrix](https://tryagi.github.io/TypeSafeAI/feature-pari
 
 Use `CustomProviders.Celeris`, `Perplexity`, `Inception`, `Liquid`, `Wity`, `SubQ`,
 `Sage`, `Vansa`, `Milliseconds`, `Instinct`, `Classifier`, `Bespoke`, `Surd`,
-`Fastino`, `Amos`, or `MicrosoftDecision` to reuse typed System One questions.
+`Fastino`, `Amos`, `Nace` (Drex), `Baseten` (Bison, Elephant), `Nvidia` (Nemotron),
+`Sciforium` (Solon), `Cloudflare` (Clef), or `MicrosoftDecision` to reuse typed System One questions.
+The [audio, video, and value answers guide](https://tryagi.github.io/TypeSafeAI/guides/values-and-media/)
+covers listening to calls, timestamps, exact extraction, and reading totals from photos.
 Celeris also supports `Models.ListAsync()` and `services.AddCelerisClient(key)`.
 See [provider setup](docs/guides/providers.md) and the
 [hosted-provider inventory](docs/guides/jevbench-providers.md) for endpoint,

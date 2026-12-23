@@ -63,6 +63,8 @@ public sealed record ChoiceQuestion : Question
 
     public IReadOnlyDictionary<string, JsonContent?> Criteria { get; }
     public JsonContent? Instructions { get; }
+    /// <summary>Returns this many options from most to least likely in <see cref="ChoiceAnswer.Order"/>. Liquid d1.3 models only.</summary>
+    public int? RankTop { get; init; }
 
     /// <summary>Uses a JSON object directly as option labels and structured descriptions, such as a taxonomy node.</summary>
     public static ChoiceQuestion FromCriteria(JsonContent criteria, JsonContent? instructions = null)
@@ -84,9 +86,21 @@ public sealed record ChoiceQuestion : Question
         writer.WriteStartObject();
         writer.WriteString("type", "choice");
         WriteContent(writer, "instructions", Instructions);
+        if (RankTop is { } top)
+        {
+            if (top < 1 || top > Criteria.Count) throw new InvalidOperationException("RankTop must be between 1 and the number of options.");
+            writer.WriteBoolean("order", true);
+            writer.WriteNumber("top", top);
+        }
+        WriteCriteria(writer, Criteria);
+        writer.WriteEndObject();
+    }
+
+    internal static void WriteCriteria(Utf8JsonWriter writer, IReadOnlyDictionary<string, JsonContent?> criteria)
+    {
         writer.WritePropertyName("criteria");
         writer.WriteStartObject();
-        foreach (var pair in Criteria)
+        foreach (var pair in criteria)
         {
             writer.WritePropertyName(pair.Key);
             if (pair.Value is { } value)
@@ -98,7 +112,6 @@ public sealed record ChoiceQuestion : Question
                 writer.WriteNullValue();
             }
         }
-        writer.WriteEndObject();
         writer.WriteEndObject();
     }
 }
@@ -151,7 +164,7 @@ public sealed record ScoreQuestion : Question
     }
 }
 
-/// <summary>Finds one target in an image. Requires a Jev 1.14-compatible model.</summary>
+/// <summary>Finds one target in an image. Requires a Jev 1.14-compatible model or Liquid d1.</summary>
 public sealed record BoxQuestion(JsonContent Instructions = default) : Question
 {
     internal override void Write(Utf8JsonWriter writer)

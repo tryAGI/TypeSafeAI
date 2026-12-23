@@ -225,6 +225,8 @@ public sealed class TypeSafeClient : ITypeSafeClient, IDisposable, IAsyncDisposa
         }
         foreach (var property in responseTypeInfo.Properties)
         {
+            if (typeof(ValueAnswer).IsAssignableFrom(property.PropertyType))
+                throw new NotSupportedException($"{property.PropertyType.Name} cannot be projected. Read it with SystemOneResponse.Get.");
             if (!typeof(Answer).IsAssignableFrom(property.PropertyType) && !property.IsRequired) continue;
             var clrProperty = typeof(TResponse).GetProperties().FirstOrDefault(p =>
                 string.Equals(p.GetCustomAttribute<System.Text.Json.Serialization.JsonPropertyNameAttribute>()?.Name ??
@@ -292,6 +294,9 @@ public sealed class TypeSafeClient : ITypeSafeClient, IDisposable, IAsyncDisposa
 
     private void ConfigureSerialization()
     {
+        // The Cloudflare envelope is removed from the buffered response text.
+        if (Provider == SystemOneProvider.Cloudflare) _raw.ReadResponseAsString = _raw.Options.ReadResponseAsString is not false
+            ? true : throw new ArgumentException("The Cloudflare profile needs buffered responses.");
         // The API permits 64 levels within each content field, in addition to its envelope.
         var options = new JsonSerializerOptions(_raw.JsonSerializerContext.Options) { MaxDepth = JsonContent.EnvelopeMaxDepth };
         options.Converters.Insert(0, new NullableUsageConverter());
@@ -322,6 +327,8 @@ public sealed class TypeSafeClient : ITypeSafeClient, IDisposable, IAsyncDisposa
         };
         if (Provider == SystemOneProvider.TypeSafe && options?.Celeris is not null)
             throw new NotSupportedException("Typed Celeris options require the Celeris provider profile.");
+        if (Provider is SystemOneProvider.TypeSafe or SystemOneProvider.Celeris && (options?.Audio.Count > 0 || options?.Videos.Count > 0))
+            throw new NotSupportedException($"The {Provider} profile does not accept audio or video.");
         if (Provider == SystemOneProvider.TypeSafe && options?.Images.Count > 0)
         {
             var images = options.Images.ToArray();
@@ -331,6 +338,7 @@ public sealed class TypeSafeClient : ITypeSafeClient, IDisposable, IAsyncDisposa
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(reference);
                 ArgumentNullException.ThrowIfNull(image);
+                image.RejectWebP(Provider);
                 var length = System.Text.Encoding.UTF8.GetByteCount(reference);
                 if (length > 1024 || (referenceBytes += length) > 65536)
                     throw new ArgumentException("Image references exceed the API's UTF-8 byte limits.", nameof(options));
@@ -523,13 +531,21 @@ public sealed class TypeSafeClient : ITypeSafeClient, IDisposable, IAsyncDisposa
     private static Answer DecodeAnswer(JsonElement element, string path, bool useExpectedLevel)
     {
         var type = element.TryGetProperty("type", out var typeElement) ? typeElement.GetString() : null;
+        if (ValueAnswerDecoder.TryDecode(type, element) is { } value) return value with { RawJson = element.Clone() };
         return type switch
         {
             "noul" => new NoulAnswer(element.GetProperty("noul").GetDouble()) { RawJson = element.Clone() },
             "choice" => new ChoiceAnswer(
                 element.GetProperty("choice").GetString() ?? throw new TypeSafeResponseValidationException("Choice is null.", path + ".choice"),
                 element.GetProperty("confidence").GetDouble(),
-                ReadDoubleDictionary(element.GetProperty("probabilities"))) { RawJson = element.Clone() },
+                ReadDoubleDictionary(element.GetProperty("probabilities")))
+            {
+                RawJson = element.Clone(),
+                Order = element.TryGetProperty("order", out var order) && order.ValueKind == JsonValueKind.Array
+                    ? [.. order.EnumerateArray().Select(static option => option.GetString()!)] : [],
+            },
+            "box" when element.GetProperty("box").ValueKind == JsonValueKind.Null =>
+                new BoxNotFoundAnswer(element.GetProperty("found").GetDouble()) { RawJson = element.Clone() },
             "box" => DecodeBox(element, path),
             "score" => new ScoreAnswer(
                 (useExpectedLevel ? element.GetProperty("expected_level") : element.GetProperty("score")).GetDouble(),
@@ -543,14 +559,13 @@ public sealed class TypeSafeClient : ITypeSafeClient, IDisposable, IAsyncDisposa
     private static BoxAnswer DecodeBox(JsonElement element, string path)
     {
         var box = element.GetProperty("box");
-        var coordinates = new BoxCoordinates(box.GetProperty("top").GetDouble(), box.GetProperty("bottom").GetDouble(),
-            box.GetProperty("left").GetDouble(), box.GetProperty("right").GetDouble());
+        var coordinates = ValueAnswerDecoder.Box(box);
         var confidence = element.GetProperty("confidence").GetDouble();
         static bool Unit(double value) => double.IsFinite(value) && value >= 0 && value <= 1;
         if (!Unit(coordinates.Top) || !Unit(coordinates.Bottom) || !Unit(coordinates.Left) || !Unit(coordinates.Right) ||
             coordinates.Top >= coordinates.Bottom || coordinates.Left >= coordinates.Right || !Unit(confidence))
             throw new TypeSafeResponseValidationException("Invalid box coordinates or confidence.", path);
-        return new BoxAnswer(coordinates, confidence) { RawJson = element.Clone() };
+        return new BoxAnswer(coordinates, confidence) { RawJson = element.Clone(), Found = ValueAnswerDecoder.Optional(element, "found") };
     }
 
     private static IReadOnlyDictionary<string, double> ReadDoubleDictionary(JsonElement element) =>
@@ -589,7 +604,8 @@ public sealed class TypeSafeClient : ITypeSafeClient, IDisposable, IAsyncDisposa
         {
             try
             {
-                if (client.Provider is SystemOneProvider.Perplexity or SystemOneProvider.Liquid or SystemOneProvider.Wity or
+                if (client.Provider is SystemOneProvider.Perplexity or SystemOneProvider.Wity or SystemOneProvider.Baseten or
+                    SystemOneProvider.Nvidia or SystemOneProvider.Sciforium or SystemOneProvider.Cloudflare or
                     SystemOneProvider.Milliseconds or SystemOneProvider.Instinct or SystemOneProvider.MicrosoftDecision or SystemOneProvider.Compatible or
                     SystemOneProvider.Bespoke or SystemOneProvider.Fastino or SystemOneProvider.Amos)
                     throw new NotSupportedException("Model discovery is not documented for this provider profile. Set model explicitly.");

@@ -1,6 +1,6 @@
 namespace TypeSafeAI;
 
-/// <summary>A PNG or JPEG upload. Prepare dimensions and orientation before sending.</summary>
+/// <summary>A PNG, JPEG, or WebP upload. Prepare dimensions and orientation before sending. Not every provider accepts WebP.</summary>
 public sealed class ImageAsset
 {
     private readonly byte[] _bytes;
@@ -13,7 +13,8 @@ public sealed class ImageAsset
         {
             "png" => "png",
             "jpg" or "jpeg" => "jpg",
-            _ => throw new ArgumentException("Only PNG and JPEG images are supported.", nameof(format)),
+            "webp" => "webp",
+            _ => throw new ArgumentException("Only PNG, JPEG, and WebP images are supported.", nameof(format)),
         };
         _bytes = bytes;
     }
@@ -22,11 +23,17 @@ public sealed class ImageAsset
     public string Reference { get; } = Guid.NewGuid().ToString();
     public string Format { get; }
     internal byte[] Bytes => _bytes;
+    internal string MediaType => Format switch { "png" => "image/png", "webp" => "image/webp", _ => "image/jpeg" };
+
+    internal void RejectWebP(SystemOneProvider provider)
+    {
+        if (Format == "webp") throw new NotSupportedException($"The {provider} profile accepts PNG and JPEG images only.");
+    }
 
     /// <summary>Copies encoded image bytes so callers can safely reuse or modify their buffer.</summary>
     public static ImageAsset FromBytes(ReadOnlySpan<byte> bytes, string format) => new(bytes.ToArray(), format);
 
-    /// <summary>Reads a PNG or JPEG file. The SDK does not resize or rotate it.</summary>
+    /// <summary>Reads a PNG, JPEG, or WebP file. The SDK does not resize or rotate it.</summary>
     public static async Task<ImageAsset> FromFileAsync(string path, CancellationToken cancellationToken = default)
     {
         var format = Path.GetExtension(path).TrimStart('.');

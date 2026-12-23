@@ -32,7 +32,7 @@ if (result.Get(visible).IsTrue(0.8)) // Tune the presence threshold on your imag
 
 `imageWidth` and `imageHeight` above are the dimensions of the submitted image. Edges are fractions from the top-left: left/right multiply width; top/bottom multiply height. Each Box question returns one box, even when its target is absent. Use a presence Noul and tune confidence handling for your application. Ask separate Box questions to locate distinct targets. Box takes instructions and no criteria. `response.Answers.Boxes` groups all Box answers; custom response projections can use `BoxAnswer` properties with source-generated JSON metadata.
 
-`ImageAsset.FromBytes(encodedBytes, "png")` accepts encoded PNG or JPEG bytes (`jpg` and `jpeg` are aliases). `FromFileAsync` infers format from the extension. Both copy/read the data into memory; retries reuse those bytes and recreate multipart parts, so uploads remain replayable. Caller-owned HTTP clients are not disposed by the SDK.
+`ImageAsset.FromBytes(encodedBytes, "png")` accepts encoded PNG or JPEG bytes (`jpg` and `jpeg` are aliases). WebP works only with [providers that accept it](jevbench-providers.md#images-and-response-semantics). `FromFileAsync` infers format from the extension. Both copy/read the data into memory; retries reuse those bytes and recreate multipart parts, so uploads remain replayable. Caller-owned HTTP clients are not disposed by the SDK.
 
 ## References and placement
 

@@ -6,11 +6,11 @@ namespace TypeSafeAI.IntegrationTests;
 public partial class Tests
 {
     [TestMethod]
-    [DataRow(SystemOneProvider.Perplexity, "https://api.perplexity.ai/v1/decisions", "pplx-decider-v1.1-27b")]
+    [DataRow(SystemOneProvider.Perplexity, "https://api.perplexity.ai/v1/decisions", "pplx-decider-v1.3")]
     [DataRow(SystemOneProvider.Inception, "https://api.inceptionlabs.ai/v1/decisions", "mercury-decide")]
-    [DataRow(SystemOneProvider.Liquid, "https://api.liquid.ai/decisions/v1/systemone", "d1")]
+    [DataRow(SystemOneProvider.Liquid, "https://api.liquid.ai/decisions/v1/systemone", "d1.3-ultra")]
     [DataRow(SystemOneProvider.Wity, "https://api.wity.alphanimble.com/v1/systemone", "wity-1")]
-    [DataRow(SystemOneProvider.SubQ, "https://api.subq.ai/v1/systemone", "subq-snap-preview")]
+    [DataRow(SystemOneProvider.SubQ, "https://api.subq.ai/v1/systemone", "subq-snap-latest")]
     [DataRow(SystemOneProvider.Sage, "https://sage.levanto.ai/v1/systemone", "sage-latest")]
     [DataRow(SystemOneProvider.Vansa, "https://api.vansa.org/v1/systemone", "vansa-3.4")]
     [DataRow(SystemOneProvider.Milliseconds, "https://api.milliseconds.ai/v1/systemone", "decision-machine-1")]
@@ -20,6 +20,11 @@ public partial class Tests
     [DataRow(SystemOneProvider.Surd, "https://api.simplexai.net/v1/systemone", "spx-cd-flash")]
     [DataRow(SystemOneProvider.Fastino, "https://api.fastino.ai/v1/systemone", "fastino/GLiDE")]
     [DataRow(SystemOneProvider.Amos, "https://api.amos.scira.ai/v1/systemone", "amos-1-large")]
+    [DataRow(SystemOneProvider.Nace, "https://console.nace.ai/v1/systemone", "drex-max-v2")]
+    [DataRow(SystemOneProvider.Baseten, "https://inference.baseten.co/v1/systemone", "decision-models/baseten-bison-latest")]
+    [DataRow(SystemOneProvider.Nvidia, "https://integrate.api.nvidia.com/v1/systemone", "nvidia/nemotron-3.5-decision-8b")]
+    [DataRow(SystemOneProvider.Sciforium, "https://api.sciforium.com/v1/systemone", "solon")]
+    [DataRow(SystemOneProvider.Cloudflare, "https://api.cloudflare.com/client/v4/accounts/account/ai/run/@cf/cloudflare/clef-omni", "clef-omni")]
     [DataRow(SystemOneProvider.MicrosoftDecision, "https://foundry.example/providers/microsoft/v1/systemone", "deployment")]
     [DataRow(SystemOneProvider.Compatible, "https://custom.example/prefix/v1/systemone", "custom")]
     public async Task HostedFactoriesPreserveMixedContractAndTransport(SystemOneProvider provider, string endpoint, string model)
@@ -97,7 +102,8 @@ public partial class Tests
     [DataRow(SystemOneProvider.Vansa)]
     [DataRow(SystemOneProvider.Milliseconds)]
     [DataRow(SystemOneProvider.Instinct)]
-    [DataRow(SystemOneProvider.MicrosoftDecision)]
+    [DataRow(SystemOneProvider.Nvidia)]
+    [DataRow(SystemOneProvider.Sciforium)]
     [DataRow(SystemOneProvider.Compatible)]
     public async Task TextProfilesRejectUnverifiedImagesAndBoxBeforeHttp(SystemOneProvider provider)
     {
@@ -114,8 +120,9 @@ public partial class Tests
     }
 
     [TestMethod]
-    [DataRow(SystemOneProvider.Perplexity, 129)]
-    [DataRow(SystemOneProvider.SubQ, 17)]
+    [DataRow(SystemOneProvider.Liquid, 129)]
+    [DataRow(SystemOneProvider.SubQ, 257)]
+    [DataRow(SystemOneProvider.Cloudflare, 65)]
     [DataRow(SystemOneProvider.Vansa, 33)]
     [DataRow(SystemOneProvider.Milliseconds, 33)]
     public async Task HostedProfilesEnforceQuestionBounds(SystemOneProvider provider, int count)
@@ -157,6 +164,11 @@ public partial class Tests
         SystemOneProvider.Surd => CustomProviders.Surd("fixture", http),
         SystemOneProvider.Fastino => CustomProviders.Fastino("fixture", http),
         SystemOneProvider.Amos => CustomProviders.Amos("fixture", http),
+        SystemOneProvider.Nace => CustomProviders.Nace("fixture", http),
+        SystemOneProvider.Baseten => CustomProviders.Baseten("fixture", http),
+        SystemOneProvider.Nvidia => CustomProviders.Nvidia("fixture", http),
+        SystemOneProvider.Sciforium => CustomProviders.Sciforium("fixture", "solon", http),
+        SystemOneProvider.Cloudflare => CustomProviders.Cloudflare("fixture", "account", http),
         SystemOneProvider.MicrosoftDecision => CustomProviders.MicrosoftDecision("fixture", new Uri("https://foundry.example"), "deployment", http),
         SystemOneProvider.Compatible => CustomProviders.SystemOne("fixture", new Uri("https://custom.example/prefix/"), "custom", http),
         _ => throw new ArgumentOutOfRangeException(nameof(provider)),
@@ -214,7 +226,7 @@ public partial class Tests
         Func<Task> call = async () => await client.SystemOneAsync("fixture", CelerisQuestions(), requestOptions: options);
         await call.Should().ThrowAsync<ArgumentException>();
         options.Images.Clear();
-        foreach (var i in Enumerable.Range(0, 5)) options.Images.Add("image" + i, ImageAsset.FromBytes([1], "png"));
+        foreach (var i in Enumerable.Range(0, 17)) options.Images.Add("image" + i, ImageAsset.FromBytes([1], "png"));
         await call.Should().ThrowAsync<NotSupportedException>();
         options.Images.Clear();
         options.Images.Add("receipt", ImageAsset.FromBytes([1], "png"));

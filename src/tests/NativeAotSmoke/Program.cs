@@ -127,7 +127,7 @@ sealed class CelerisFixtureHandler : HttpMessageHandler
         {
             if (request.RequestUri != new Uri("https://inference.celeris.ai/celeris-1-decision/v1/models"))
                 throw new InvalidOperationException("Celeris discovery path was lost.");
-            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":[{"id":"celeris-1-decision","created":1791763200,"owned_by":"celeris","future":true}]}""") };
+            return new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("""{"data":[{"id":"celeris-1.1-decision","created":1791763200,"owned_by":"celeris","future":true}]}""") };
         }
         if (request.RequestUri != new Uri("https://inference.celeris.ai/celeris-1-decision/v1/systemone") ||
             request.Headers.Contains("TypeSafe-Danger-Zone-Images") || request.Content!.Headers.ContentType!.MediaType != "application/json")

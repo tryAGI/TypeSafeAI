@@ -51,7 +51,9 @@ namespace TypeSafeAI
             var copy = reader;
             using var document = JsonDocument.ParseValue(ref copy);
             var raw = document.RootElement.Clone();
-            if (raw.TryGetProperty("type", out var type) && type.GetString() is "noul" or "choice" or "score" or "box")
+            // Liquid's multiple-choice and absent-box answers reuse a known type without its required fields.
+            if (raw.TryGetProperty("type", out var type) && type.GetString() is "noul" or "choice" or "score" or "box" &&
+                !raw.TryGetProperty("choices", out _) && !(raw.TryGetProperty("box", out var box) && box.ValueKind == JsonValueKind.Null))
             {
                 return base.Read(ref reader, typeToConvert, options) with { RawJson = raw };
             }

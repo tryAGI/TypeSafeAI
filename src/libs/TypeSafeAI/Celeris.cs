@@ -62,8 +62,8 @@ internal static class CelerisProvider
 
     internal static void Prepare(SystemOneRequest request, JsonElement questions, RequestOptions? options)
     {
-        if (request.Model != CustomProviders.CelerisModel)
-            throw new ArgumentException("Celeris Decision requires model 'celeris-1-decision'.", nameof(request));
+        if (request.Model is not (CustomProviders.CelerisModel or "celeris-1-decision"))
+            throw new ArgumentException($"Celeris Decision requires model '{CustomProviders.CelerisModel}' or 'celeris-1-decision'.", nameof(request));
         if (request.Compression != RequestCompression.None || options?.EnableLongContext == true || options?.EnableImages == true)
             throw new NotSupportedException("Celeris does not use TypeSafe's compression or experimental image/long-context opt-ins. Add images through RequestOptions.Images.");
         if (request.AdditionalProperties.ContainsKey("assets"))
@@ -99,8 +99,8 @@ internal static class CelerisProvider
             {
                 ArgumentException.ThrowIfNullOrWhiteSpace(name);
                 ArgumentNullException.ThrowIfNull(image);
-                var mediaType = image.Format == "png" ? "image/png" : "image/jpeg";
-                images.Add(name, JsonValue.Create("data:" + mediaType + ";base64," + Convert.ToBase64String(image.Bytes)));
+                image.RejectWebP(SystemOneProvider.Celeris);
+                images.Add(name, JsonValue.Create(MediaAsset.DataUrl(image.MediaType, image.Bytes)));
             }
             Add(extension, "images", images);
         }
