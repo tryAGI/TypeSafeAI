@@ -13,6 +13,7 @@ namespace TypeSafeAI.Generated
         /// </summary>
         /// <param name="typeSafeDangerZoneImages"></param>
         /// <param name="typeSafeDangerZoneLongContext"></param>
+        /// <param name="model"></param>
         /// <param name="request"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
@@ -22,6 +23,7 @@ namespace TypeSafeAI.Generated
             global::TypeSafeAI.Generated.SystemOneRequest request,
             global::TypeSafeAI.Generated.SystemoneV1SystemonePostTypeSafeDangerZoneImages? typeSafeDangerZoneImages = default,
             global::TypeSafeAI.Generated.SystemoneV1SystemonePostTypeSafeDangerZoneLongContext? typeSafeDangerZoneLongContext = default,
+            string? model = default,
             global::TypeSafeAI.Generated.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
@@ -33,6 +35,7 @@ namespace TypeSafeAI.Generated
         /// </summary>
         /// <param name="typeSafeDangerZoneImages"></param>
         /// <param name="typeSafeDangerZoneLongContext"></param>
+        /// <param name="model"></param>
         /// <param name="request"></param>
         /// <param name="requestOptions">Per-request overrides such as headers, query parameters, timeout, retries, and response buffering.</param>
         /// <param name="cancellationToken">The token to cancel the operation with</param>
@@ -42,6 +45,7 @@ namespace TypeSafeAI.Generated
             global::TypeSafeAI.Generated.SystemOneRequest request,
             global::TypeSafeAI.Generated.SystemoneV1SystemonePostTypeSafeDangerZoneImages? typeSafeDangerZoneImages = default,
             global::TypeSafeAI.Generated.SystemoneV1SystemonePostTypeSafeDangerZoneLongContext? typeSafeDangerZoneLongContext = default,
+            string? model = default,
             global::TypeSafeAI.Generated.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
         /// <summary>
@@ -53,7 +57,8 @@ namespace TypeSafeAI.Generated
         /// </summary>
         /// <param name="typeSafeDangerZoneImages"></param>
         /// <param name="typeSafeDangerZoneLongContext"></param>
-        /// <param name="model">
+        /// <param name="model"></param>
+        /// <param name="requestModel">
         /// Name or alias of the model to use. Available names are returned by GET /v1/models.
         /// </param>
         /// <param name="state">
@@ -69,11 +74,12 @@ namespace TypeSafeAI.Generated
         /// <param name="cancellationToken">The token to cancel the operation with</param>
         /// <exception cref="global::System.InvalidOperationException"></exception>
         global::System.Threading.Tasks.Task<global::TypeSafeAI.Generated.SystemOneResponse> SystemoneV1SystemonePostAsync(
-            string model,
             global::TypeSafeAI.Generated.AnyOf<string, object, global::System.Collections.Generic.IList<object>> state,
             global::System.Collections.Generic.Dictionary<string, global::TypeSafeAI.Generated.Question> questions,
             global::TypeSafeAI.Generated.SystemoneV1SystemonePostTypeSafeDangerZoneImages? typeSafeDangerZoneImages = default,
             global::TypeSafeAI.Generated.SystemoneV1SystemonePostTypeSafeDangerZoneLongContext? typeSafeDangerZoneLongContext = default,
+            string? model = default,
+            string? requestModel = default,
             global::System.Collections.Generic.Dictionary<string, global::TypeSafeAI.Generated.Asset>? assets = default,
             global::TypeSafeAI.Generated.AutoSDKRequestOptions? requestOptions = default,
             global::System.Threading.CancellationToken cancellationToken = default);
