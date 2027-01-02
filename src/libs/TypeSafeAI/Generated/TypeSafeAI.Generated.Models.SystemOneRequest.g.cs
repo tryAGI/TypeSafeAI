@@ -12,8 +12,7 @@ namespace TypeSafeAI.Generated
         /// Name or alias of the model to use. Available names are returned by GET /v1/models.
         /// </summary>
         [global::System.Text.Json.Serialization.JsonPropertyName("model")]
-        [global::System.Text.Json.Serialization.JsonRequired]
-        public required string Model { get; set; }
+        public string? Model { get; set; }
 
         /// <summary>
         /// The content all questions in this request refer to.
@@ -45,14 +44,14 @@ namespace TypeSafeAI.Generated
         /// <summary>
         /// Initializes a new instance of the <see cref="SystemOneRequest" /> class.
         /// </summary>
-        /// <param name="model">
-        /// Name or alias of the model to use. Available names are returned by GET /v1/models.
-        /// </param>
         /// <param name="state">
         /// The content all questions in this request refer to.
         /// </param>
         /// <param name="questions">
         /// Questions to ask about the content, each with a name you choose. The response uses those names to identify the answers.
+        /// </param>
+        /// <param name="model">
+        /// Name or alias of the model to use. Available names are returned by GET /v1/models.
         /// </param>
         /// <param name="assets">
         /// Media assets keyed by an opaque placeholder (recommend a per-image UUID). Each placeholder, wherever it appears as or inside a string in state, question instructions, or criteria, is replaced with the asset. Image assets require a vision-language model.
@@ -61,12 +60,12 @@ namespace TypeSafeAI.Generated
         [global::System.Diagnostics.CodeAnalysis.SetsRequiredMembers]
 #endif
         public SystemOneRequest(
-            string model,
             global::TypeSafeAI.Generated.AnyOf<string, object, global::System.Collections.Generic.IList<object>> state,
             global::System.Collections.Generic.Dictionary<string, global::TypeSafeAI.Generated.Question> questions,
+            string? model,
             global::System.Collections.Generic.Dictionary<string, global::TypeSafeAI.Generated.Asset>? assets)
         {
-            this.Model = model ?? throw new global::System.ArgumentNullException(nameof(model));
+            this.Model = model;
             this.State = state;
             this.Questions = questions ?? throw new global::System.ArgumentNullException(nameof(questions));
             this.Assets = assets;
